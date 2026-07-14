@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قصة العم جدو - عرض تقديمي ثلاثي الأبعاد</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+overflow: hidden;
+background: #0a0a2e;
+font-family: 'Cairo', sans-serif;
+cursor: default;
+}
+#canvas3d {
+position: fixed;
+top: 0; left: 0;
+width: 100%; height: 100%;
+z-index: 1;
+}
+#overlay {
+position: fixed;
+top: 0; left: 0;
+width: 100%; height: 100%;
+z-index: 10;
+pointer-events: none;
+display: flex;
+flex-direction: column;
+justify-content: flex-end;
+align-items: center;
+}
+#subtitle-box {
+background: linear-gradient(180deg, transparent, rgba(0,0,0,0.85) 30%);
+width: 100%;
+padding: 40px 60px 50px;
+text-align: center;
+min-height: 180px;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+#subtitle-text {
+color: #fff;
+font-size: 1.5em;
+line-height: 2;
+max-width: 900px;
+text-shadow: 0 0 20px rgba(0,200,255,0.5), 2px 2px 4px rgba(0,0,0,0.8);
+opacity: 0;
+transform: translateY(20px);
+transition: all 0.8s ease;
+font-weight: 700;
+}
+#subtitle-text.visible {
+opacity: 1;
+transform: translateY(0);
+}
+#section-title {
+position: fixed;
+top: 30px;
+left: 50%;
+transform: translateX(-50%);
+z-index: 20;
+color: #ffcc00;
+font-size: 1.8em;
+font-weight: 900;
+text-shadow: 0 0 30px rgba(255,204,0,0.6), 3px 3px 6px rgba(0,0,0,0.8);
+opacity: 0;
+transition: all 1s ease;
+text-align: center;
+pointer-events: none;
+}
+#section-title.visible {
+opacity: 1;
+}
+#controls {
+position: fixed;
+bottom: 20px;
+left: 50%;
+transform: translateX(-50%);
+z-index: 30;
+display: flex;
+gap: 15px;
+pointer-events: all;
+}
+.ctrl-btn {
+background: rgba(255,255,255,0.15);
+border: 2px solid rgba(255,255,255,0.3);
+color: white;
+padding: 12px 28px;
+border-radius: 50px;
+cursor: pointer;
+font-family: 'Cairo', sans-serif;
+font-size: 1em;
+font-weight: 700;
+transition: all 0.3s ease;
+backdrop-filter: blur(10px);
+pointer-events: all;
+}
+.ctrl-btn:hover {
+background: rgba(255,204,0,0.3);
+border-color: #ffcc00;
+transform: scale(1.05);
+}
+.ctrl-btn.active {
+background: rgba(255,204,0,0.4);
+border-color: #ffcc00;
+}
+#progress-bar {
+position: fixed;
+top: 0; left: 0;
+height: 4px;
+background: linear-gradient(90deg, #ffcc00, #ff6600, #ff0066);
+z-index: 40;
+transition: width 0.5s ease;
+box-shadow: 0 0 15px rgba(255,204,0,0.8);
+}
+#start-screen {
+position: fixed;
+top: 0; left: 0;
+width: 100%; height: 100%;
+z-index: 100;
+background: radial-gradient(ellipse at center, #1a1a4e 0%, #0a0a2e 70%);
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+transition: opacity 1s ease;
+}
+#start-screen h1 {
+color: #ffcc00;
+font-size: 3em;
+margin-bottom: 10px;
+text-shadow: 0 0 40px rgba(255,204,0,0.5);
+animation: pulse 2s ease-in-out infinite;
+}
+#start-screen p {
+color: rgba(255,255,255,0.7);
+font-size: 1.2em;
+margin-bottom: 40px;
+}
+#start-btn {
+background: linear-gradient(135deg, #ffcc00, #ff8800);
+border: none;
+color: #1a1a4e;
+padding: 18px 60px;
+border-radius: 50px;
+font-size: 1.4em;
+font-weight: 900;
+font-family: 'Cairo', sans-serif;
+cursor: pointer;
+transition: all 0.3s ease;
+box-shadow: 0 0 40px rgba(255,204,0,0.4);
+}
+#start-btn:hover {
+transform: scale(1.1);
+box-shadow: 0 0 60px rgba(255,204,0,0.7);
+}
+@keyframes pulse {
+0%, 100% { transform: scale(1); }
+50% { transform: scale(1.05); }
+}
+#particles-overlay {
+position: fixed;
+top: 0; left: 0;
+width: 100%; height: 100%;
+z-index: 5;
+pointer-events: none;
+}
+.particle {
+position: absolute;
+border-radius: 50%;
+pointer-events: none;
+animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+10% { opacity: 1; }
+90% { opacity: 1; }
+100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+}
+#speaker-indicator {
+position: fixed;
+top: 80px;
+right: 30px;
+z-index: 25;
+display: flex;
+align-items: center;
+gap: 10px;
+pointer-events: none;
+opacity: 0;
+transition: opacity 0.5s;
+}
+#speaker-indicator.visible { opacity: 1; }
+.sound-wave {
+display: flex;
+gap: 3px;
+align-items: center;
+}
+.wave-bar {
+width: 4px;
+background: #ffcc00;
+border-radius: 2px;
+animation: waveAnim 0.5s ease-in-out infinite alternate;
+}
+.wave-bar:nth-child(1) { height: 10px; animation-delay: 0s; }
+.wave-bar:nth-child(2) { height: 18px; animation-delay: 0.1s; }
+.wave-bar:nth-child(3) { height: 14px; animation-delay: 0.2s; }
+.wave-bar:nth-child(4) { height: 22px; animation-delay: 0.3s; }
+.wave-bar:nth-child(5) { height: 12px; animation-delay: 0.4s; }
+@keyframes waveAnim {
+to { height: 5px; }
+}
+</style>
+</head>
+<body>
+
+<div id="start-screen">
+<h1>🎬 قصة العم جدو</h1>
+<p>كيف وافقت كرتون نتورك على أغرب مسلسل في تاريخ الأنميشن؟</p>
+<button id="start-btn" onclick="startPresentation()">▶ ابدأ العرض</button>
+</div>
+
+<canvas id="canvas3d"></canvas>
+
+<div id="particles-overlay"></div>
+
+<div id="progress-bar" style="width: 0%"></div>
+
+<div id="section-title"></div>
+
+<div id="speaker-indicator">
+<span style="color: #ffcc00; font-weight: 700;">🎙️ الراوي</span>
+<div class="sound-wave">
+<div class="wave-bar"></div>
+<div class="wave-bar"></div>
+<div class="wave-bar"></div>
+<div class="wave-bar"></div>
+<div class="wave-bar"></div>
+</div>
+</div>
+
+<div id="overlay">
+<div id="subtitle-box">
+<div id="subtitle-text"></div>
+</div>
+</div>
+
+<div id="controls" style="pointer-events: all;">
+<button class="ctrl-btn" onclick="prevSlide()">⏮ السابق</button>
+<button class="ctrl-btn" id="playPauseBtn" onclick="togglePlay()">⏸ إيقاف</button>
+<button class="ctrl-btn" onclick="nextSlide()">التالي ⏭</button>
+</div>
+
+<script>
+// === SCENE SETUP ===
+const canvas = document.getElementById('canvas3d');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.set(0, 2, 8);
+camera.lookAt(0, 1, 0);
+
+// === FOG ===
+scene.fog = new THREE.FogExp2(0x0a0a2e, 0.03);
+
+// === LIGHTS ===
+const ambientLight = new THREE.AmbientLight(0x334466, 0.6);
+scene.add(ambientLight);
+
+const mainLight = new THREE.DirectionalLight(0xffffff, 1.0);
+mainLight.position.set(5, 10, 5);
+mainLight.castShadow = true;
+mainLight.shadow.mapSize.set(2048, 2048);
+scene.add(mainLight);
+
+const spotlight = new THREE.SpotLight(0xffcc00, 1.5, 30, Math.PI / 6, 0.5);
+spotlight.position.set(0, 8, 5);
+spotlight.castShadow = true;
+scene.add(spotlight);
+
+const rimLight = new THREE.PointLight(0x00ccff, 1.0, 20);
+rimLight.position.set(-5, 3, -3);
+scene.add(rimLight);
+
+const fillLight = new THREE.PointLight(0xff6600, 0.5, 15);
+fillLight.position.set(3, 2, 2);
+scene.add(fillLight);
+
+// === MATERIALS ===
+const skinMat = new THREE.MeshStandardMaterial({ color: 0xffcc99, roughness: 0.6, metalness: 0.05 });
+const clothMat = new THREE.MeshStandardMaterial({ color: 0x2255cc, roughness: 0.5, metalness: 0.1 });
+const shirtMat = new THREE.MeshStandardMaterial({ color: 0xff4444, roughness: 0.5, metalness: 0.05 });
+const hairMat = new THREE.MeshStandardMaterial({ color: 0x332211, roughness: 0.8, metalness: 0 });
+const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
+const pupilMat = new THREE.MeshStandardMaterial({ color: 0x111133, roughness: 0.2, metalness: 0.3 });
+const mouthMat = new THREE.MeshStandardMaterial({ color: 0xcc3333, roughness: 0.5 });
+const shoeMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.4, metalness: 0.2 });
+
+// === BUILD CHARACTER ===
+const character = new THREE.Group();
+
+// Body
+const bodyGeo = new THREE.CylinderGeometry(0.55, 0.45, 1.6, 16);
+const body = new THREE.Mesh(bodyGeo, shirtMat);
+body.position.y = 1.3;
+body.castShadow = true;
+character.add(body);
+
+// Shirt collar
+const collarGeo = new THREE.TorusGeometry(0.5, 0.08, 8, 16);
+const collar = new THREE.Mesh(collarGeo, clothMat);
+collar.position.y = 2.05;
+collar.rotation.x = Math.PI / 2;
+character.add(collar);
+
+// Head
+const headGeo = new THREE.SphereGeometry(0.7, 32, 32);
+const head = new THREE.Mesh(headGeo, skinMat);
+head.position.y = 2.7;
+head.scale.set(1, 1.1, 0.95);
+head.castShadow = true;
+character.add(head);
+
+// Hair
+const hairGeo = new THREE.SphereGeometry(0.72, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+const hair = new THREE.Mesh(hairGeo, hairMat);
+hair.position.y = 2.85;
+hair.scale.set(1.05, 0.9, 1);
+character.add(hair);
+
+// Hair tuft
+const tuftGeo = new THREE.ConeGeometry(0.15, 0.4, 8);
+const tuft = new THREE.Mesh(tuftGeo, hairMat);
+tuft.position.set(0, 3.5, -0.1);
+tuft.rotation.z = 0.3;
+character.add(tuft);
+
+// Eyes
+const eyeGeo = new THREE.SphereGeometry(0.15, 16, 16);
+const pupilGeo = new THREE.SphereGeometry(0.08, 16, 16);
+
+const leftEye = new THREE.Mesh(eyeGeo, eyeWhiteMat);
+leftEye.position.set(-0.25, 2.8, 0.6);
+character.add(leftEye);
+
+const leftPupil = new THREE.Mesh(pupilGeo, pupilMat);
+leftPupil.position.set(-0.25, 2.8, 0.72);
+character.add(leftPupil);
+
+const rightEye = new THREE.Mesh(eyeGeo, eyeWhiteMat);
+rightEye.position.set(0.25, 2.8, 0.6);
+character.add(rightEye);
+
+const rightPupil = new THREE.Mesh(pupilGeo, pupilMat);
+rightPupil.position.set(0.25, 2.8, 0.72);
+character.add(rightPupil);
+
+// Eyebrows
+const browGeo = new THREE.BoxGeometry(0.22, 0.04, 0.05);
+const browMat = new THREE.MeshStandardMaterial({ color: 0x332211 });
+const leftBrow = new THREE.Mesh(browGeo, browMat);
+leftBrow.position.set(-0.25, 3.0, 0.65);
+leftBrow.rotation.z = 0.1;
+character.add(leftBrow);
+
+const rightBrow = new THREE.Mesh(browGeo, browMat);
+rightBrow.position.set(0.25, 3.0, 0.65);
+rightBrow.rotation.z = -0.1;
+character.add(rightBrow);
+
+// Mouth
+const mouthGeo = new THREE.SphereGeometry(0.12, 16, 8, 0, Math.PI * 2, 0, Math.PI);
+const mouth = new THREE.Mesh(mouthGeo, mouthMat);
+mouth.position.set(0, 2.45, 0.6);
+mouth.scale.set(1.2, 0.6, 0.8);
+character.add(mouth);
+
+// Nose
+const noseGeo = new THREE.SphereGeometry(0.08, 12, 12);
+const nose = new THREE.Mesh(noseGeo, skinMat);
+nose.position.set(0, 2.65, 0.7);
+character.add(nose);
+
+// Arms
+const armGeo = new THREE.CylinderGeometry(0.1, 0.08, 1.0, 12);
+
+const leftArm = new THREE.Group();
+const leftArmMesh = new THREE.Mesh(armGeo, shirtMat);
+leftArmMesh.position.y = -0.4;
+leftArm.add(leftArmMesh);
+// Hand
+const handGeo = new THREE.SphereGeometry(0.1, 12, 12);
+const leftHand = new THREE.Mesh(handGeo, skinMat);
+leftHand.position.y = -0.9;
+leftArm.add(leftHand);
+leftArm.position.set(-0.7, 2.0, 0);
+leftArm.rotation.z = 0.3;
+character.add(leftArm);
+
+const rightArm = new THREE.Group();
+const rightArmMesh = new THREE.Mesh(armGeo, shirtMat);
+rightArmMesh.position.y = -0.4;
+rightArm.add(rightArmMesh);
+const rightHand = new THREE.Mesh(handGeo, skinMat);
+rightHand.position.y = -0.9;
+rightArm.add(rightHand);
+rightArm.position.set(0.7, 2.0, 0);
+rightArm.rotation.z = -0.3;
+character.add(rightArm);
+
+// Legs
+const legGeo = new THREE.CylinderGeometry(0.12, 0.1, 0.8, 12);
+const leftLeg = new THREE.Mesh(legGeo, clothMat);
+leftLeg.position.set(-0.2, 0.4, 0);
+leftLeg.castShadow = true;
+character.add(leftLeg);
+
+const rightLeg = new THREE.Mesh(legGeo, clothMat);
+rightLeg.position.set(0.2, 0.4, 0);
+rightLeg.castShadow = true;
+character.add(rightLeg);
+
+// Shoes
+const shoeGeo = new THREE.BoxGeometry(0.2, 0.1, 0.3);
+const leftShoe = new THREE.Mesh(shoeGeo, shoeMat);
+leftShoe.position.set(-0.2, 0.05, 0.05);
+character.add(leftShoe);
+
+const rightShoe = new THREE.Mesh(shoeGeo, shoeMat);
+rightShoe.position.set(0.2, 0.05, 0.05);
+character.add(rightShoe);
+
+// Microphone in right hand
+const micGroup = new THREE.Group();
+const micStick = new THREE.Mesh(
+new THREE.CylinderGeometry(0.02, 0.02, 0.4, 8),
+new THREE.MeshStandardMaterial({ color: 0x333333, metalness: 0.8 })
+);
+micStick.position.y = 0.15;
+micGroup.add(micStick);
+const micHead = new THREE.Mesh(
+new THREE.SphereGeometry(0.06, 12, 12),
+new THREE.MeshStandardMaterial({ color: 0x555555, metalness: 0.6, roughness: 0.3 })
+);
+micHead.position.y = 0.38;
+micGroup.add(micHead);
+micGroup.position.set(0, -0.6, 0.15);
+rightArm.add(micGroup);
+
+character.position.set(0, 0, 0);
+scene.add(character);
+
+// === STAGE / GROUND ===
+const stageGeo = new THREE.CylinderGeometry(3, 3.5, 0.3, 32);
+const stageMat = new THREE.MeshStandardMaterial({
+color: 0x1a1a3e,
+roughness: 0.3,
+metalness: 0.5,
+emissive: 0x0a0a2e,
+emissiveIntensity: 0.3
+});
+const stage = new THREE.Mesh(stageGeo, stageMat);
+stage.position.y = -0.15;
+stage.receiveShadow = true;
+scene.add(stage);
+
+// Stage ring light
+const ringGeo = new THREE.TorusGeometry(3.2, 0.05, 8, 64);
+const ringMat = new THREE.MeshStandardMaterial({
+color: 0xffcc00,
+emissive: 0xffcc00,
+emissiveIntensity: 2
+});
+const stageRing = new THREE.Mesh(ringGeo, ringMat);
+stageRing.position.y = 0.02;
+stageRing.rotation.x = -Math.PI / 2;
+scene.add(stageRing);
+
+// === BACKGROUND SCREEN ===
+const screenGeo = new THREE.PlaneGeometry(8, 5, 1, 1);
+const screenCanvas = document.createElement('canvas');
+screenCanvas.width = 1024;
+screenCanvas.height = 640;
+const screenCtx = screenCanvas.getContext('2d');
+const screenTexture = new THREE.CanvasTexture(screenCanvas);
+const screenMat = new THREE.MeshStandardMaterial({
+map: screenTexture,
+emissive: 0xffffff,
+emissiveMap: screenTexture,
+emissiveIntensity: 0.5,
+roughness: 0.3
+});
+const bgScreen = new THREE.Mesh(screenGeo, screenMat);
+bgScreen.position.set(0, 2.5, -4);
+scene.add(bgScreen);
+
+// === FLOATING OBJECTS ===
+const floatingObjects = [];
+
+function createFloatingObj(geo, mat, pos, speed) {
+const mesh = new THREE.Mesh(geo, mat);
+mesh.position.copy(pos);
+mesh.castShadow = true;
+scene.add(mesh);
+floatingObjects.push({ mesh, speed, offset: Math.random() * Math.PI * 2 });
+}
+
+const glowMat1 = new THREE.MeshStandardMaterial({ color: 0xffcc00, emissive: 0xffcc00, emissiveIntensity: 1.5 });
+const glowMat2 = new THREE.MeshStandardMaterial({ color: 0x00ccff, emissive: 0x00ccff, emissiveIntensity: 1.5 });
+const glowMat3 = new THREE.MeshStandardMaterial({ color: 0xff6600, emissive: 0xff6600, emissiveIntensity: 1.0 });
+
+createFloatingObj(new THREE.OctahedronGeometry(0.2), glowMat1, new THREE.Vector3(-4, 3, -2), 0.8);
+createFloatingObj(new THREE.TetrahedronGeometry(0.25), glowMat2, new THREE.Vector3(4, 4, -1), 1.0);
+createFloatingObj(new THREE.IcosahedronGeometry(0.18), glowMat3, new THREE.Vector3(-3, 5, -3), 0.6);
+createFloatingObj(new THREE.DodecahedronGeometry(0.15), glowMat1, new THREE.Vector3(3, 2.5, -2.5), 0.9);
+createFloatingObj(new THREE.OctahedronGeometry(0.12), glowMat2, new THREE.Vector3(-5, 1.5, -1), 1.1);
+createFloatingObj(new THREE.TetrahedronGeometry(0.2), glowMat3, new THREE.Vector3(5, 3.5, -2), 0.7);
+
+// Stars in background
+for (let i = 0; i < 200; i++) {
+const starGeo = new THREE.SphereGeometry(0.02 + Math.random() * 0.03, 8, 8);
+const starMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const star = new THREE.Mesh(starGeo, starMat);
+star.position.set(
+(Math.random() - 0.5) * 40,
+(Math.random()) * 15 + 2,
+-10 - Math.random() * 20
+);
+scene.add(star);
+floatingObjects.push({
+mesh: star,
+speed: 0.3 + Math.random() * 0.5,
+offset: Math.random() * Math.PI * 2
+});
+}
+
+// === SCRIPT / SLIDES ===
+const slides = [
+{
+title: "",
+text: "هل تساءلتم يوماً كيف وافقت شبكة كرتون نتورك، المعروفة بمسلسلاتها الأسطورية مثل وقت المغامرة والعرض العادي...",
+bgColor: "#1a0a3e",
+screenDraw: drawIntroScreen,
+cameraPos: { x: 0, y: 2.5, z: 7 },
+cameraLook: { x: 0, y: 2, z: 0 }
+},
+{
+title: "",
+text: "...على إنتاج واحد من أغرب وأجنّ المسلسلات في تاريخ الأنميشن؟ نعم، نحن نتحدث عن العم جدو!",
+bgColor: "#2a0a1e",
+screenDraw: drawUncleGrandpaScreen,
+cameraPos: { x: 1, y: 2, z: 6 },
+cameraLook: { x: 0, y: 2, z: 0 }
+},
+{
+title: "Uncle Grandpa! 🎉",
+text: "كيف تحولت هذه الفكرة السريالية العبثية إلى مسلسل من 5 مواسم وأكثر من 150 حلقة؟ اربطوا أحزمة الأمان، لأن القصة خلف الكواليس مليئة بالمفاجآت!",
+bgColor: "#0a2a1e",
+screenDraw: drawSeasonsScreen,
+cameraPos: { x: -1, y: 2.5, z: 7 },
+cameraLook: { x: 0, y: 2, z: 0 }
+},
+{
+title: "🎨 الجزء الأول: الأب الروحي",
+text: "تبدأ القصة مع شخص يُدعى بيت برونغاردت. بيت لم يكن شخصاً عادياً، بل كان رساماً ومؤلفاً متأثراً جداً بمجلة MAD الساخرة...",
+bgColor: "#1a1a0a",
+screenDraw: drawPeteScreen,
+cameraPos: { x: 2, y: 2.5, z: 6 },
+cameraLook: { x: 0, y: 2.5, z: 0 }
+},
+{
+title: "Pete Browngardt 🖊️",
+text: "...ورسوم الكرتون الكلاسيكية في فترة الثلاثينيات والسبعينيات، حيث لا مكان للمنطق.",
+bgColor: "#2a1a0a",
+screenDraw: drawClassicCartoonsScreen,
+cameraPos: { x: -2, y: 3, z: 7 },
+cameraLook: { x: 0, y: 2, z: 0 }
+},
+{
+title: "💡 الفكرة الأصلية",
+text: "الفكرة جاءته من مفهوم غريب: في أمريكا، يطلق الأطفال أحياناً لقب 'العم' على أصدقاء آبائهم المقربين حتى لو لم تكن هناك صلة قرابة.",
+bgColor: "#0a1a2a",
+screenDraw: drawIdeaScreen,
+cameraPos: { x: 0, y: 2, z: 5 },
+cameraLook: { x: 0, y: 2.5, z: 0 }
+},
+{
+title: "🌟 ماذا لو...؟",
+text: "من هنا فكر بيت: 'ماذا لو كان هناك شخص سحري هو عم وجدّ كل شخص في العالم في نفس الوقت؟'",
+bgColor: "#1a0a2a",
+screenDraw: drawMagicScreen,
+cameraPos: { x: 0, y: 3, z: 6 },
+cameraLook: { x: 0, y: 2, z: 0 }
+}
+];
+
+let currentSlide = 0;
+let isPlaying = false;
+let slideTimer = null;
+const SLIDE_DURATION = 7000;
+
+// === SCREEN DRAWING FUNCTIONS ===
+function drawIntroScreen() {
+screenCtx.fillStyle = '#0a0a3e';
+screenCtx.fillRect(0, 0, 1024, 640);
+// CN logo stylized
+screenCtx.fillStyle = '#ffffff';
+screenCtx.font = 'bold 80px Arial';
+screenCtx.textAlign = 'center';
+screenCtx.fillText('CARTOON', 512, 250);
+screenCtx.fillText('NETWORK', 512, 350);
+// Decorative elements
+screenCtx.strokeStyle = '#ffcc00';
+screenCtx.lineWidth = 4;
+screenCtx.strokeRect(80, 120, 864, 380);
+screenCtx.strokeRect(90, 130, 844, 360);
+// Stars
+for (let i = 0; i < 30; i++) {
+screenCtx.fillStyle = `hsl(${Math.random()*60+30}, 100%, 70%)`;
+screenCtx.beginPath();
+screenCtx.arc(Math.random()*1024, Math.random()*640, 2+Math.random()*3, 0, Math.PI*2);
+screenCtx.fill();
+}
+screenTexture.needsUpdate = true;
+}
+
+function drawUncleGrandpaScreen() {
+const grad = screenCtx.createRadialGradient(512, 320, 50, 512, 320, 400);
+grad.addColorStop(0, '#ff8800');
+grad.addColorStop(1, '#1a0a2e');
+screenCtx.fillStyle = grad;
+screenCtx.fillRect(0, 0, 1024, 640);
+screenCtx.fillStyle = '#ffffff';
+screenCtx.font = 'bold 90px Arial';
+screenCtx.textAlign = 'center';
+screenCtx.fillText('UNCLE', 512, 270);
+screenCtx.fillText('GRANDPA', 512, 380);
+screenCtx.font = 'bold 40px Arial';
+screenCtx.fillStyle = '#ffcc00';
+screenCtx.fillText('👴 🌈 ✨', 512, 460);
+screenTexture.needsUpdate = true;
+}
+
+function drawSeasonsScreen() {
+screenCtx.fillStyle = '#0a2a1e';
+screenCtx.fillRect(0, 0, 1024, 640);
+screenCtx.fillStyle = '#ffcc00';
+screenCtx.font = 'bold 60px Arial';
+screenCtx.textAlign = 'center';
+screenCtx.fillText('5 مواسم', 512, 200);
+screenCtx.font = 'bold 100px Arial';
+screenCtx.fillStyle = '#ff6600';
+screenCtx.fillText('+150', 512, 340);
+screenCtx.font = 'bold 50px Arial';
+screenCtx.fillStyle = '#ffffff';
+screenCtx.fillText('حلقة', 512, 420);
+// Bar chart
+const colors = ['#ff4444', '#ff8800', '#ffcc00', '#44cc44', '#4488ff'];
+for (let i = 0; i < 5; i++) {
+const h = 30 + Math.random() * 80;
+screenCtx.fillStyle = colors[i];
+screenCtx.fillRect(200 + i * 130, 540 - h, 100, h);
+screenCtx.fillStyle = '#fff';
+screenCtx.font = '18px Arial';
+screenCtx.fillText(`S${i+1}`, 250 + i * 130, 570);
+}
+screenTexture.needsUpdate = true;
+}
+
+function drawPeteScreen() {
+screenCtx.fillStyle = '#1a1a0a';
+screenCtx.fillRect(0, 0, 1024, 640);
+// Portrait frame
+screenCtx.strokeStyle = '#cc9933';
+screenCtx.lineWidth = 8;
+screenCtx.strokeRect(312, 80, 400, 400);
+// Stylized person
+screenCtx.fillStyle = '#ffcc99';
+screenCtx.beginPath();
+screenCtx.arc(512, 220, 80, 0, Math.PI * 2);
+screenCtx.fill();
+screenCtx.fillStyle = '#332211';
+screenCtx.beginPath();
+screenCtx.arc(512, 190, 85, Math.PI, 0);
+screenCtx.fill();
+screenCtx.fillStyle = '#4444cc';
+screenCtx.fillRect(432, 300, 160, 170);
+// Name
+screenCtx.fillStyle = '#ffcc00';
+screenCtx.font = 'bold 45px Arial';
+screenCtx.textAlign = 'center';
+screenCtx.fillText('Pete Browngardt', 512, 550);
+screenCtx.font = '25px Arial';
+screenCtx.fillStyle = '#aaaaaa';
+screenCtx.fillText('Creator & Animator', 512, 590);
+screenTexture.needsUpdate = true;
+}
+
+function drawClassicCartoonsScreen() {
+screenCtx.fillStyle = '#2a1a0a';
+screenCtx.fillRect(0, 0, 1024, 640);
+screenCtx.fillStyle = '#ffcc00';
+screenCtx.font = 'bold 70px Arial';
+screenCtx.textAlign = 'center';
+screenCtx.fillText('MAD Magazine', 512, 150);
+// Timeline
+screenCtx.strokeStyle = '#ffcc00';
+screenCtx.lineWidth = 3;
+screenCtx.beginPath();
+screenCtx.moveTo(100, 350);
+screenCtx.lineTo(924, 350);
+screenCtx.stroke();
+const decades = ["1930s", "1940s", "1950s", "1960s", "1970s"];
+decades.forEach((d, i) => {
+const x = 150 + i * 180;
+screenCtx.fillStyle = '#ff8800';
+screenCtx.beginPath();
+screenCtx.arc(x, 350, 15, 0, Math.PI * 2);
+screenCtx.fill();
+screenCtx.fillStyle = '#ffffff';
+screenCtx.font = '24px Arial';
+screenCtx.fillText(d, x, 400);
+});
+screenCtx.fillStyle = '#ffffff';
+screenCtx.font = '35px Arial';
+screenCtx.fillText('🎨 Classic Cartoons Era', 512, 500);
+screenTexture.needsUpdate = true;
+}
+
+function drawIdeaScreen() {
+const grad = screenCtx.createLinearGradient(0, 0, 1024, 640);
+grad.addColorStop(0, '#0a1a3a');
+grad.addColorStop(1, '#1a0a3a');
+screenCtx.fillStyle = grad;
+screenCtx.fillRect(0, 0, 1024, 640);
+// Light bulb
+screenCtx.fillStyle = '#ffcc00';
+screenCtx.beginPath();
+screenCtx.arc(512, 200, 80, 0, Math.PI * 2);
+screenCtx.fill();
+screenCtx.fillStyle = '#aa9900';
+screenCtx.fillRect(490, 280, 44, 40);
+// Rays
+screenCtx.strokeStyle = '#ffcc00';
+screenCtx.lineWidth = 3;
+for (let i = 0; i < 12; i++) {
+const angle = (i / 12) * Math.PI * 2;
+screenCtx.beginPath();
+screenCtx.moveTo(512 + Math.cos(angle) * 95, 200 + Math.sin(angle) * 95);
+screenCtx.lineTo(512 + Math.cos(angle) * 120, 200 + Math.sin(angle) * 120);
+screenCtx.stroke();
+}
+screenCtx.fillStyle = '#ffffff';
+screenCtx.font = 'bold 40px Arial';
+screenCtx.textAlign = 'center';
+screenCtx.fillText('"Uncle" = Friend', 512, 420);
+screenCtx.font = '30px Arial';
+screenCtx.fillStyle = '#aaccff';
+screenCtx.fillText('American Culture Concept', 512, 480);
+screenTexture.needsUpdate = true;
+}
+
+function drawMagicScreen() {
+const grad = screenCtx.createRadialGradient(512, 320, 0, 512, 320, 400);
+grad.addColorStop(0, '#4400aa');
+grad.addColorStop(0.5, '#1a0a4e');
+grad.addColorStop(1, '#0a0a1e');
+screenCtx.fillStyle = grad;
+screenCtx.fillRect(0, 0, 1024, 640);
+// Magic sparkles
+for (let i = 0; i < 50; i++) {
+const x = Math.random() * 1024;
+const y = Math.random() * 640;
+const s = 2 + Math.random() * 5;
+screenCtx.fillStyle = `hsl(${Math.random()*60+30}, 100%, ${60+Math.random()*40}%)`;
+screenCtx.beginPath();
+// Star shape
+const spikes = 4;
+for (let j = 0; j < spikes * 2; j++) {
+const r = j % 2 === 0 ? s : s / 2;
+const angle = (j / (spikes * 2)) * Math.PI * 2 - Math.PI / 2;
+if (j === 0) screenCtx.moveTo(x + r * Math.cos(angle), y + r * Math.sin(angle));
+else screenCtx.lineTo(x + r * Math.cos(angle), y + r * Math.sin(angle));
+}
+screenCtx.closePath();
+screenCtx.fill();
+}
+screenCtx.fillStyle = '#ffcc00';
+screenCtx.font = 'bold 55px Arial';
+screenCtx.textAlign = 'center';
+screenCtx.fillText('✨ Uncle + Grandpa ✨', 512, 280);
+screenCtx.fillStyle = '#ffffff';
+screenCtx.font = 'bold 35px Arial';
+screenCtx.fillText('= Everyone\'s Magical', 512, 360);
+screenCtx.fillText('Family Member! 🌍', 512, 410);
+screenTexture.needsUpdate = true;
+}
+
+// === CREATE PARTICLES ===
+function createParticles() {
+const container = document.getElementById('particles-overlay');
+for (let i = 0; i < 25; i++) {
+const p = document.createElement('div');
+p.classList.add('particle');
+const size = 3 + Math.random() * 6;
+p.style.width = size + 'px';
+p.style.height = size + 'px';
+p.style.left = Math.random() * 100 + '%';
+p.style.background = `hsl(${Math.random()*60+30}, 100%, 70%)`;
+p.style.animationDuration = (8 + Math.random() * 12) + 's';
+p.style.animationDelay = (Math.random() * 10) + 's';
+p.style.boxShadow = `0 0 ${size*2}px ${p.style.background}`;
+container.appendChild(p);
+}
+}
+createParticles();
+
+// === SLIDE CONTROL ===
+function showSlide(index) {
+if (index < 0 || index >= slides.length) return;
+currentSlide = index;
+const slide = slides[currentSlide];
+
+// Update subtitle
+const subtitleEl = document.getElementById('subtitle-text');
+subtitleEl.classList.remove('visible');
+setTimeout(() => {
+subtitleEl.textContent = slide.text;
+subtitleEl.classList.add('visible');
+}, 300);
+
+// Update section title
+const titleEl = document.getElementById('section-title');
+if (slide.title) {
+titleEl.textContent = slide.title;
+titleEl.classList.add('visible');
+} else {
+titleEl.classList.remove('visible');
+}
+
+// Update progress
+document.getElementById('progress-bar').style.width = ((currentSlide + 1) / slides.length * 100) + '%';
+
+// Update screen
+slide.screenDraw();
+
+// Speaker indicator
+document.getElementById('speaker-indicator').classList.add('visible');
+
+// Animate background color
+document.body.style.background = slide.bgColor;
+}
+
+function nextSlide() {
+if (currentSlide < slides.length - 1) {
+showSlide(currentSlide + 1);
+} else {
+showSlide(0);
+}
+}
+
+function prevSlide() {
+if (currentSlide > 0) {
+showSlide(currentSlide - 1);
+}
+}
+
+function togglePlay() {
+isPlaying = !isPlaying;
+const btn = document.getElementById('playPauseBtn');
+if (isPlaying) {
+btn.textContent = '⏸ إيقاف';
+btn.classList.add('active');
+autoPlay();
+} else {
+btn.textContent = '▶ تشغيل';
+btn.classList.remove('active');
+clearTimeout(slideTimer);
+}
+}
+
+function autoPlay() {
+if (!isPlaying) return;
+slideTimer = setTimeout(() => {
+if (currentSlide < slides.length - 1) {
+nextSlide();
+autoPlay();
+} else {
+isPlaying = false;
+document.getElementById('playPauseBtn').textContent = '▶ تشغيل';
+document.getElementById('playPauseBtn').classList.remove('active');
+}
+}, SLIDE_DURATION);
+}
+
+function startPresentation() {
+const startScreen = document.getElementById('start-screen');
+startScreen.style.opacity = '0';
+setTimeout(() => {
+startScreen.style.display = 'none';
+showSlide(0);
+isPlaying = true;
+document.getElementById('playPauseBtn').textContent = '⏸ إيقاف';
+document.getElementById('playPauseBtn').classList.add('active');
+autoPlay();
+}, 1000);
+}
+
+// === ANIMATION LOOP ===
+let time = 0;
+let targetCamPos = new THREE.Vector3(0, 2.5, 7);
+let targetCamLook = new THREE.Vector3(0, 2, 0);
+const currentCamLook = new THREE.Vector3(0, 2, 0);
+
+function animate() {
+requestAnimationFrame(animate);
+time += 0.016;
+
+const slide = slides[currentSlide];
+if (slide) {
+targetCamPos.set(slide.cameraPos.x, slide.cameraPos.y, slide.cameraPos.z);
+targetCamLook.set(slide.cameraLook.x, slide.cameraLook.y, slide.cameraLook.z);
+}
+
+// Smooth camera movement
+camera.position.lerp(targetCamPos, 0.02);
+currentCamLook.lerp(targetCamLook, 0.02);
+camera.lookAt(currentCamLook);
+
+// Character idle animation
+const breathe = Math.sin(time * 2) * 0.02;
+body.scale.y = 1 + breathe;
+head.position.y = 2.7 + breathe * 2;
+
+// Talking animation (mouth)
+const talkSpeed = Math.sin(time * 12) * 0.5 + 0.5;
+mouth.scale.y = 0.3 + talkSpeed * 0.7;
+mouth.scale.x = 1.2 - talkSpeed * 0.3;
+
+// Eyebrow animation
+leftBrow.position.y = 3.0 + Math.sin(time * 1.5) * 0.03;
+rightBrow.position.y = 3.0 + Math.sin(time * 1.5 + 0.5) * 0.03;
+
+// Eye blinking
+const blinkCycle = time % 4;
+const blinkScale = blinkCycle < 0.15 ? (1 - Math.sin(blinkCycle / 0.15 * Math.PI)) : 1;
+leftEye.scale.y = blinkScale;
+rightEye.scale.y = blinkScale;
+leftPupil.scale.y = blinkScale;
+rightPupil.scale.y = blinkScale;
+
+// Pupil look direction
+const lookX = Math.sin(time * 0.7) * 0.03;
+const lookY = Math.sin(time * 0.5) * 0.02;
+leftPupil.position.x = -0.25 + lookX;
+leftPupil.position.y = 2.8 + lookY;
+rightPupil.position.x = 0.25 + lookX;
+rightPupil.position.y = 2.8 + lookY;
+
+// Arm gestures
+leftArm.rotation.z = 0.3 + Math.sin(time * 1.8) * 0.15;
+leftArm.rotation.x = Math.sin(time * 1.2) * 0.1;
+rightArm.rotation.z = -0.3 + Math.sin(time * 2.2 + 1) * 0.2;
+rightArm.rotation.x = Math.sin(time * 1.5 + 0.5) * 0.15;
+
+// Slight body sway
+character.rotation.y = Math.sin(time * 0.8) * 0.08;
+character.position.y = Math.sin(time * 1.5) * 0.03;
+
+// Head slight movement
+hair.position.y = 2.85 + breathe * 2;
+tuft.position.y = 3.5 + breathe * 2;
+nose.position.y = 2.65 + breathe * 2;
+mouth.position.y = 2.45 + breathe * 2;
+collar.position.y = 2.05 + breathe;
+
+// Floating objects
+floatingObjects.forEach(obj => {
+obj.mesh.position.y += Math.sin(time * obj.speed + obj.offset) * 0.003;
+obj.mesh.rotation.x += 0.005 * obj.speed;
+obj.mesh.rotation.y += 0.008 * obj.speed;
+});
+
+// Stage ring pulse
+const ringPulse = 0.8 + Math.sin(time * 3) * 0.2;
+stageRing.material.emissiveIntensity = ringPulse * 2;
+
+// Light animation
+spotlight.intensity = 1.2 + Math.sin(time * 2) * 0.3;
+rimLight.intensity = 0.8 + Math.sin(time * 1.5) * 0.3;
+fillLight.position.x = 3 + Math.sin(time * 0.5) * 2;
+
+renderer.render(scene, camera);
+}
+
+animate();
+
+// === RESIZE ===
+window.addEventListener('resize', () => {
+camera.aspect = window.innerWidth / window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// === KEYBOARD ===
+document.addEventListener('keydown', (e) => {
+if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+if (e.key === 'ArrowLeft') prevSlide();
+if (e.key === 'p') togglePlay();
+});
+</script>
+</body>
+</html>
